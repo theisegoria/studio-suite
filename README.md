@@ -42,10 +42,10 @@ The [column depth check](Tests/ToolFixtures/VoxelDepth/README.md) compares the f
 Use [verify_signed_preview.sh](script/verify_signed_preview.sh) on each local signed preview before proceeding to Apple notarization. Set `DEVELOPER_TEAM_ID` to the team you expect from the signing account. The script requires the actual image file and its adjacent SHA-256 file. Supply an absolute path from the product’s `dist` directory.
 
 ```sh
-./script/verify_signed_preview.sh "$PWD/../Neural Light Studio/dist/recovery-preview/NeuralLightStudio-0.1.0-macOS-arm64-signed-only.dmg"
+./script/verify_signed_preview.sh --precision "$PWD/../Neural Light Studio/dist/precision-preview/NeuralLightStudio-0.1.0-macOS-arm64-signed-only.dmg"
 ```
 
-The script checks the disk image signature before mounting it privately and read-only. It verifies the app, both CLI copies, runtime sources, examples, documentation and localisations. It compiles small bundled host programs and runs the payload tests from a separate working directory. Each tool has an independent file list. Update those lists when a reviewed public payload changes. A passing result requires successful cleanup and detachment. The test leaves controller hardware alone and opens no GUI. This check covers the current recovery preview. A later notarized download requires separate Apple ticket and Gatekeeper checks.
+The script checks the disk image signature before mounting it privately and read-only. It verifies the app, both CLI copies, runtime sources, examples, documentation and localisations. It compiles small bundled host programs and runs the payload tests from a separate working directory. Each tool has an independent file list. Update those lists when a reviewed public payload changes. A passing result requires successful cleanup and detachment. The test leaves controller hardware alone and opens no GUI. Use the default mode for the earlier recovery preview. The precision mode checks body support, deep contacts, nonlinear trigger delivery, matched probe files, water replay, capsule painting and imported face rigs. A later notarized download requires separate Apple ticket and Gatekeeper checks.
 
 ## Validation on one Apple M5
 

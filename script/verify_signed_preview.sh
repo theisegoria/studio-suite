@@ -1,12 +1,14 @@
 #!/bin/bash
 # Verify one release.sh --signed image. Xcode-only transport images are unsupported.
-# Recovery-preview payloads only. Requires Xcode, not a checkout.
+# Accepts recovery previews by default and updated payloads with --precision.
 # No app launch, signing, notarization, approval changes or repository dependency.
 set -euo pipefail
 umask 077
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
-[[ $# -eq 1 && "$1" == /*-signed-only.dmg ]] || fail "usage: $0 /absolute/path/Product-version-macOS-arm64-signed-only.dmg"
+precision=0
+if [[ "${1:-}" == --precision ]]; then precision=1; shift; fi
+[[ $# -eq 1 && "$1" == /*-signed-only.dmg ]] || fail "usage: $0 [--precision] /absolute/path/Product-version-macOS-arm64-signed-only.dmg"
 dmg="$1"
 [[ -f "$dmg" && -s "$dmg" && ! -L "$dmg" && -f "$dmg.sha256" && -s "$dmg.sha256" && ! -L "$dmg.sha256" ]] || fail "Missing regular image or adjacent .sha256"
 name="$(basename "$dmg")"
@@ -17,7 +19,12 @@ case "$name" in
         runtime=(face.c face.h)
         examples=(Arc.txt Performance.facestyle Closures.chunks.jsonl Closures.speech-info.json LiveFace/README.md LiveFace/host.c Moving.targets.json Reactions.json Silent.json)
         docs+=(EmotionArcs.md Gaze.md Reactions.md StyleHistory.md track.schema.json)
-        tests=(benchmark.c reactions.c) ;;
+        tests=(benchmark.c reactions.c)
+        if [[ "$precision" == 1 ]]; then
+            examples+=(RigGrid.gltf)
+            tests+=(morphs.c)
+            docs+=(Rigs.md)
+        fi ;;
     HapticComposer-*)
         app_name="Haptic Composer"; cli=haptic-composer; ext=hapticrules; metric_prefix=haptic
         runtime=(hc.c hc.h)
@@ -448,13 +455,22 @@ verify_skin_reactions() {
     [[ "$(plutil -extract passed raw Paired.json)" == 106 && "$(plutil -extract total raw Paired.json)" == 106 ]] ||
         fail "Unexpected paired-load study"
     "$embedded" check-reactions "$sample" --depth-mm 20 --handle 0 >Deep.json
-    [[ "$(plutil -extract passed raw Deep.json)" == 0 ]] || fail "Inverted reference was counted as valid"
+    if [[ "$precision" == 1 ]]; then
+        [[ "$(plutil -extract passed raw Deep.json)" == 1 &&
+           "$(plutil -extract results.0.withinLimit raw -expect bool Deep.json)" == true ]] ||
+            fail "Refined deep reference missed the force bound"
+        awk -v j="$(plutil -extract results.0.minimumDeterminant raw Deep.json)" \
+            -v e="$(plutil -extract results.0.relativeError raw Deep.json)" \
+            'BEGIN {exit !(j>0 && e>=0 && e<=0.2)}' || fail "Inversion or deep force error"
+    else
+        [[ "$(plutil -extract passed raw Deep.json)" == 0 ]] || fail "Inverted reference was counted as valid"
+    fi
     xcrun --sdk macosx clang++ -std=c++17 -O2 -Wall -Wextra -Werror \
         "$volume/Runtime/check_reactions.cpp" -o check-reactions
     ./check-reactions Reaction.nskinmodel Parity.csv | tee parity.txt
     grep -Fq '96 poses, 432 contacts' parity.txt || fail "Missing portable force comparison"
     verify_layout_link "$PWD/Reaction.nskinmodel" nskinmodel 4
-    echo 'Skin loads verified · 77 isolated and 106 paired · ten-minute lagged hold · instability and inversion detected.'
+    echo 'Skin loads verified · 77 isolated and 106 paired · ten-minute lagged hold · deep reference and negative controls checked.'
 }
 
 verify_light_states() {
@@ -545,9 +561,95 @@ verify_calibration() {
     echo 'Haptic rehearsal verified · two matching seeded pairs · zero responses · no playback or controller access.'
 }
 
+verify_precision() (
+    [[ "$precision" == 1 ]] || return 0
+    mkdir -m 700 "$work/recovery-check/precision"
+    cd "$work/recovery-check/precision"
+    case "$cli" in
+        neural-motion)
+            "$tool" lock-feet "$sample" --out "$PWD/Locked.nmotionproject"
+            "$embedded" evaluate "$PWD/Locked.nmotionproject" >Locked.json
+            local controller
+            [[ "$(plutil -extract contactPairs raw Locked.json)" == 140 ]] || fail "Contact set changed"
+            for controller in database learned runtimeDatabase runtimeLearned; do
+                [[ "$(plutil -extract "${controller}LimitedFootFrames" raw Locked.json)" == 0 ]] ||
+                    fail "Unresolved plant frames"
+                plutil -extract "${controller}LockedSpatialSlipMetersPerSecond" raw Locked.json |
+                    awk '{exit !($1>=0 && $1<0.005)}' || fail "Locked ankle drift"
+            done
+            echo 'Support verified · four controller paths under 5 mm/s spatial drift across 140 pairs.'
+            ;;
+        terrain-studio)
+            local seed="$work/recovery-check/Valley.terrain/height.u16"
+            "$tool" import-height "$seed" --origin-m 600000,6100000,-120 --out "$PWD/Raw.terrainproject"
+            "$embedded" export "$PWD/Raw.terrainproject" --out "$PWD/Loaded.terrain"
+            cmp "$seed" Loaded.terrain/height.u16
+            local args=("$PWD/Raw.terrainproject" --ticks 3 --rain-mm 1 --dig 0,20,20,10 --dig 3,20,20,25)
+            "$tool" simulate "${args[@]}" --out "$PWD/A.terrain" > first.json
+            "$embedded" simulate "${args[@]}" --out "$PWD/B.terrain" > second.json
+            diff -qr A.terrain B.terrain
+            cmp first.json second.json
+            [[ "$(plutil -extract digs raw first.json)" == 2 ]] || fail "Missing cuts"
+            "$tool" water-check "$PWD/A.terrain" >/dev/null
+            echo 'Live water verified · original heights and replayed simulation agree byte for byte.'
+            ;;
+        face-animation)
+            local rig="$volume/Examples/RigGrid.gltf"
+            "$tool" rig-info "$rig" > Rig.json
+            "$tool" bake "$volume/Examples/Closures.speech-info.json" --emotion happy --out "$PWD/Line.facetrack"
+            "$embedded" convert "$PWD/Line.facetrack" --rig "$rig" --out "$PWD/Animated.gltf"
+            [[ "$(plutil -extract animations raw Animated.gltf)" -gt 0 ]] || fail "Missing morph animation"
+            [[ "$(plutil -extract slots raw Rig.json)" == 52 ]] || fail "Expected all facial channels"
+            xcrun --sdk macosx clang -std=c99 -O2 -Wall -Wextra -Werror -I "$volume/Runtime" \
+                "$volume/Runtime/face.c" "$volume/Tests/Runtime/morphs.c" -lm -o morph-host
+            ./morph-host "$PWD/Line.facetrack" > cpu-rig.txt
+            grep -Fq '96 frames, 52 channels in reverse order, extra weight preserved' cpu-rig.txt ||
+                fail "The C99 rig host did not map the closure fixture."
+            echo 'Rig mapping verified · external rig with 52 matched channels and an extra default preserved.'
+            ;;
+        neural-light)
+            "$tool" compare "$sample" --cpu --json --out "$PWD/Matched" > Comparison.json
+            [[ "$(plutil -extract heldOutCount raw Comparison.json)" == 840 &&
+               "$(plutil -extract leakSetCount raw Comparison.json)" == 396 &&
+               "$(plutil -extract wallSamples raw Comparison.json)" == 396 ]] || fail "Unexpected room visibility set"
+            local f
+            for f in Field.nlight Visibility.nprobe Order2.nprobe Order1.nprobe; do
+                [[ "$(stat -f %z "Matched/$f")" == 17248 ]] || fail "Unmatched payload size"
+                "$embedded" decode "$PWD/Matched/$f" 1 0 1 0 1 0 > "$f.rgb"
+                awk 'NF!=3 || $1+$2+$3<=0 {exit 1} END {if (NR!=1) exit 1}' "$f.rgb"
+            done
+            echo 'Matched grids verified · four 17,248-byte decoders · 396 blocked paths.'
+            ;;
+        svo-bake)
+            local stroke=0.2,0.5,0.02,0.8,0.5,0.02,0.04 base="$PWD/Base.svoproject"
+            local paint=(--edit "paint-capsule,$stroke,chalk" --edit "roughness-capsule,$stroke,32")
+            "$tool" recipe "$volume/Examples/Cube.obj" --solid --cell-cm 1.5 --out "$base"
+            "$tool" repaint "$base" "${paint[@]}" --out "$PWD/Local.svo" --json > Local.json
+            "$embedded" bake "$base" "${paint[@]}" --out "$PWD/Full.svo"
+            "$tool" edit-log "$base" --edit "paint-capsule,$stroke,chalk" --out "$PWD/Test.svoedits"
+            "$tool" append "$base" "$PWD/Test.svoedits" --expect-count 1 --edit "roughness-capsule,$stroke,32"
+            "$embedded" replay "$base" "$PWD/Test.svoedits" --expect-count 2 --out "$PWD/Replay.svo"
+            cmp Local.svo Full.svo
+            cmp Replay.svo Full.svo
+            echo 'Capsule paint verified · local snapshot, full bake and two-operation replay identical.'
+            ;;
+        haptic-composer)
+            "$tool" press "$sample" --material wood --depths-um 0,2,7,16,29,49,75,106,141,180 \
+                --yield-n 450 --on-yield break --out "$PWD/Curve.hapticrules" > Curve.json
+            "$embedded" press-sweep "$PWD/Curve.hapticrules" > Sweep.json
+            [[ "$(plutil -extract transport raw Sweep.json)" == offline &&
+               "$(plutil -extract reports raw Sweep.json)" == 2 &&
+               "$(plutil -extract clicks raw Sweep.json)" == 1 &&
+               "$(plutil -extract fractures raw Sweep.json)" == 1 &&
+               "$(plutil -extract finalOff raw -expect bool Sweep.json)" == true ]] || fail "Offline press adapter failed"
+            echo 'Press sweep verified · nonlinear depths, yield and release without a device.'
+            ;;
+    esac
+)
+
 verify_recovery() (
     case "$cli" in
-        neural-motion|neural-skin|neural-light|terrain-studio|haptic-composer) ;;
+        neural-motion|neural-skin|neural-light|terrain-studio|haptic-composer|svo-bake|face-animation) ;;
         *) return 0 ;;
     esac
     mkdir -m 700 "$work/recovery-check"
@@ -559,6 +661,7 @@ verify_recovery() (
         terrain-studio) verify_three_caves ;;
         haptic-composer) verify_calibration ;;
     esac
+    verify_precision
 )
 
 verify_signature "$dmg" "$identifier.dmg" dmg
