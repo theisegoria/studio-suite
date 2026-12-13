@@ -94,6 +94,7 @@
 		713729252801305CD8653091 /* check_copies.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = check_copies.sh; sourceTree = "<group>"; };
 		738A05979B1B2BE4BD276AA0 /* STUDIOLINK.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = STUDIOLINK.md; sourceTree = "<group>"; };
 		768A26E3FD1AFA2584150030 /* Checks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Checks.swift; sourceTree = "<group>"; };
+		782ACDC343B18B9BB4E3DD49 /* volume.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = volume.c; sourceTree = "<group>"; };
 		78490B71BB84E5B7A73087E3 /* ReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportTests.swift; sourceTree = "<group>"; };
 		78572A106283A5DD219DE9F6 /* StudioHistoryUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioHistoryUI.swift; sourceTree = "<group>"; };
 		79F8066777E96E3BC204BE6C /* terrain-studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "terrain-studio.swift"; sourceTree = "<group>"; };
@@ -239,6 +240,7 @@
 			children = (
 				A3F0A50F3FF56E13B555031A /* receiver.c */,
 				1C5EC9505335C92477C1E6D3 /* Sender.swift */,
+				782ACDC343B18B9BB4E3DD49 /* volume.c */,
 			);
 			path = Host;
 			sourceTree = "<group>";
