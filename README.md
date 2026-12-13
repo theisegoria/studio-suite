@@ -33,6 +33,20 @@ The seven tools pin copies under `script/studio-link-1.0.sha256`. Verify them wi
 
 [Apache License 2.0](LICENSE) · [NOTICE](NOTICE)
 
+## Voxel depth regression
+
+The [column depth check](Tests/ToolFixtures/VoxelDepth/README.md) compares the front surface of a Terrain Studio mesh with its voxel bake, including each cell’s coverage and conservative padding. It reports geometry differences independently from a point-ray visibility comparison. This standalone development test needs only Python 3. The apps and training tools remain native.
+
+## Signed disk image checks
+
+Use [verify_signed_preview.sh](script/verify_signed_preview.sh) on each local signed preview before proceeding to Apple notarization. Set `DEVELOPER_TEAM_ID` to the team you expect from the signing account. The script requires the actual image file and its adjacent SHA-256 file. Supply an absolute path from the product’s `dist` directory.
+
+```sh
+./script/verify_signed_preview.sh "$PWD/../Neural Light Studio/dist/recovery-preview/NeuralLightStudio-0.1.0-macOS-arm64-signed-only.dmg"
+```
+
+The script checks the disk image signature before mounting it privately and read-only. It verifies the app, both CLI copies, runtime sources, examples, documentation and localisations. It compiles small bundled host programs and runs the payload tests from a separate working directory. Each tool has an independent file list. Update those lists when a reviewed public payload changes. A passing result requires successful cleanup and detachment. The test leaves controller hardware alone and opens no GUI. This check covers the current recovery preview. A later notarized download requires separate Apple ticket and Gatekeeper checks.
+
 ## Validation on one Apple M5
 
 Two Swift processes submitted 500 updates each. The C99 receiver observed all 1,000 in order, rejected a corrupted payload and an unknown format version, and kept the most recent 32 updates from 80 offline submissions for the same ID. With 90 small transfers at 60 Hz, the time from the start of the head rename to return from polling measured 10.8 ms median and 24.0 ms maximum. A warm sequence of 20,000 idle polls averaged 0.55 µs per poll. At 60 Hz the idle cost averaged 12.84 µs. The harness counted zero caller allocator callbacks or direct header allocations after open. Private system library allocation is outside that measurement.

@@ -104,9 +104,11 @@
 		9C581BEA8629C5450EAB2BFE /* StudioLinkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StudioLinkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A3F0A50F3FF56E13B555031A /* receiver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = receiver.c; sourceTree = "<group>"; };
 		A73A341EA7D85222B76941E7 /* check_bench_core.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = check_bench_core.py; sourceTree = "<group>"; };
+		B10473BEEF319B34D085622C /* verify_signed_preview.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = verify_signed_preview.sh; sourceTree = "<group>"; };
 		B20A6B56BBDD9E790700E2F2 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		BB2BCBA5B2224F5FA2210BC7 /* ReportCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportCommand.swift; sourceTree = "<group>"; };
 		C53725F510B3A6D13010F07B /* neural-motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "neural-motion.swift"; sourceTree = "<group>"; };
+		C8D580F77CF35FBA2F2622B5 /* check.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = check.py; sourceTree = "<group>"; };
 		C9F16AD6252F804C724B0166 /* test_host.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test_host.sh; sourceTree = "<group>"; };
 		CE599EE14B881B5EB0AA47F3 /* studio-link */ = {isa = PBXFileReference; includeInIndex = 0; path = "studio-link"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1C58317B8A0883858A1AFE9 /* face-animation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "face-animation.swift"; sourceTree = "<group>"; };
@@ -124,6 +126,7 @@
 		E99AFAE1989F65EBC76F2E53 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		EAC4EE77F0C450B755CCA56C /* libStudioHistory.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libStudioHistory.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		F333E4AF51B133B9886E41F4 /* CommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandTests.swift; sourceTree = "<group>"; };
+		F6D33DF05A925D38B1CCB7A2 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		FF0C29FE9877E6DAD03A3ED2 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -189,6 +192,7 @@
 				47D5F0B3C50D418C7D74E873 /* neural-skin.swift */,
 				DE8290796322846E03CD9E35 /* svo-bake.swift */,
 				79F8066777E96E3BC204BE6C /* terrain-studio.swift */,
+				BEAF5B6AAB71033583EB74AC /* VoxelDepth */,
 			);
 			path = ToolFixtures;
 			sourceTree = "<group>";
@@ -231,6 +235,7 @@
 				C9F16AD6252F804C724B0166 /* test_host.sh */,
 				628F276E79AB01C8C5981853 /* test_interruption.sh */,
 				21E75C5D25B71E6846121169 /* test_session.sh */,
+				B10473BEEF319B34D085622C /* verify_signed_preview.sh */,
 			);
 			path = script;
 			sourceTree = "<group>";
@@ -358,6 +363,15 @@
 				75575AC4F45C054550107963 /* StudioLink */,
 			);
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		BEAF5B6AAB71033583EB74AC /* VoxelDepth */ = {
+			isa = PBXGroup;
+			children = (
+				C8D580F77CF35FBA2F2622B5 /* check.py */,
+				F6D33DF05A925D38B1CCB7A2 /* README.md */,
+			);
+			path = VoxelDepth;
 			sourceTree = "<group>";
 		};
 		C5008776A404D9CEF26BFDC6 /* StudioHistoryTests */ = {
