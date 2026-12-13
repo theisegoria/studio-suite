@@ -57,6 +57,20 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "27BA2196AF4A878AAFA9EBF3"
+               BuildableName = "StudioHistoryTests.xctest"
+               BlueprintName = "StudioHistoryTests"
+               ReferencedContainer = "container:StudioSuite.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "9E1FFBA33537B151CE132F53"
                BuildableName = "StudioLinkTests.xctest"
                BlueprintName = "StudioLinkTests"
@@ -89,6 +103,17 @@
                BlueprintIdentifier = "9E1FFBA33537B151CE132F53"
                BuildableName = "StudioLinkTests.xctest"
                BlueprintName = "StudioLinkTests"
+               ReferencedContainer = "container:StudioSuite.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "27BA2196AF4A878AAFA9EBF3"
+               BuildableName = "StudioHistoryTests.xctest"
+               BlueprintName = "StudioHistoryTests"
                ReferencedContainer = "container:StudioSuite.xcodeproj">
             </BuildableReference>
          </TestableReference>

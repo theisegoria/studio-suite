@@ -1,14 +1,16 @@
 # Studio Suite
 
-Local development tools for the seven standalone macOS editors. Each public repository builds without this checkout. This project owns the shared offline [asset link](STUDIOLINK.md), its C99 receiver, and the [benchmark board](STUDIO_BENCH.md). It has no production network or game engine dependency.
+Local development tools for the seven standalone macOS editors. Each public repository builds without this checkout. This project owns the shared offline [asset link](STUDIOLINK.md), its C99 receiver, [portable project history](STUDIO_PROJECT.md) and the [benchmark board](STUDIO_BENCH.md). It has no production network or game engine dependency.
 
 ## Build
 
-Use macOS 27 and Xcode 27 on Apple silicon. Open `StudioSuite.xcodeproj` and select **Studio Suite** to build and run both test targets. Choose **LinkCLI** or **BenchCLI** to run the corresponding command in the debugger. `project.yml` can regenerate the project with XcodeGen.
+Use macOS 27 and Xcode 27 on Apple silicon. Open `StudioSuite.xcodeproj` and select **Studio Suite** to build and run all three test targets. Choose **LinkCLI** or **BenchCLI** to run the corresponding command in the debugger. `project.yml` can regenerate the project with XcodeGen.
 
 ```sh
 swift build -c release
 swift test
+./script/test_document.sh
+./script/test_session.sh
 ./script/test_host.sh
 ./script/test_interruption.sh
 ```
@@ -16,6 +18,12 @@ swift test
 `studio-link send` publishes an existing supported asset into a private channel. The app and CLI variants in each editor restrict publication to that tool’s formats. The shared command accepts all supported senders. The Swift and C code run without Python. The optional interruption harness uses Python 3 to orchestrate 1,000 short-lived test processes. See [the methodology](Tests/Interruption/README.md).
 
 `studio-bench` reads histories recorded by each tool's `bench` command. Run it on one or more project directories or history files with `--out` pointing to a new report folder. Each report includes an HTML file and a Markdown table.
+
+## Project history
+
+The seven tools include independent copies of StudioHistory and their own project replay tests. The app restores the window’s undo and redo actions from the saved cursor. Each tool accepts the same `history` subcommands. `STUDIO_HISTORY_LONG=1 swift test -c release` runs the full 1,000-sequence seeded suite. Run `./script/test_history.sh` in an editor checkout for file-level CLI checks, including recovery of the original sample. You can pass a current and previous CLI as its first and second arguments to check older-reader compatibility.
+
+The document harness exercises the shared SwiftUI writer, a native document and undo manager, copy and reopen, budget changes, local asset references and verified game payloads. The example documents in the tool repositories stay in their original plain formats.
 
 ## Distribution
 

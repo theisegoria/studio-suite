@@ -10,6 +10,9 @@ fileGroups:
   - NOTICE
   - STUDIOLINK.md
   - STUDIO_BENCH.md
+  - STUDIO_PROJECT.md
+  - Tests/ToolFixtures
+  - Tests/Document
   - Package.swift
   - project.yml
   - Examples
@@ -29,6 +32,28 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     GENERATE_INFOPLIST_FILE: YES
 targets:
+  StudioHistory:
+    type: library.static
+    platform: macOS
+    sources: [Sources/StudioHistory]
+    settings:
+      base:
+        DEFINES_MODULE: YES
+        SWIFT_INSTALL_OBJC_HEADER: NO
+        SKIP_INSTALL: YES
+  StudioHistoryTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/StudioHistoryTests]
+    dependencies:
+      - target: StudioHistory
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.theisegoria.studiosuite.historytests
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STUDIO_SUITE"
+    scheme:
+      testTargets: [StudioHistoryTests]
   StudioLink:
     type: library.static
     platform: macOS
@@ -110,8 +135,10 @@ schemes:
         LinkCLI: all
         BenchCLI: all
         StudioLinkTests: [test]
+        StudioHistoryTests: [test]
         StudioBenchTests: [test]
     test:
       targets:
         - StudioLinkTests
+        - StudioHistoryTests
         - StudioBenchTests
