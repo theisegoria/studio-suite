@@ -1,14 +1,18 @@
 #!/bin/bash
 # Verify one release.sh --signed image. Xcode-only transport images are unsupported.
-# Accepts recovery previews by default and updated payloads with --precision.
+# Accepts recovery previews by default and later payloads with --precision or --field.
 # No app launch, signing, notarization, approval changes or repository dependency.
 set -euo pipefail
 umask 077
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 precision=0
-if [[ "${1:-}" == --precision ]]; then precision=1; shift; fi
-[[ $# -eq 1 && "$1" == /*-signed-only.dmg ]] || fail "usage: $0 [--precision] /absolute/path/Product-version-macOS-arm64-signed-only.dmg"
+field_tests=0
+case "${1:-}" in
+    --precision) precision=1; shift ;;
+    --field) precision=1; field_tests=1; shift ;;
+esac
+[[ $# -eq 1 && "$1" == /*-signed-only.dmg ]] || fail "usage: $0 [--precision|--field] /absolute/path/Product-version-macOS-arm64-signed-only.dmg"
 dmg="$1"
 [[ -f "$dmg" && -s "$dmg" && ! -L "$dmg" && -f "$dmg.sha256" && -s "$dmg.sha256" && ! -L "$dmg.sha256" ]] || fail "Missing regular image or adjacent .sha256"
 name="$(basename "$dmg")"
@@ -60,6 +64,14 @@ case "$name" in
         tests=(check.cpp solid.cpp stream.cpp) ;;
     *) fail "Unknown product name: $name" ;;
 esac
+if [[ "$field_tests" == 1 ]]; then
+    case "$cli" in
+        neural-skin) runtime+=(check_host.c) ;;
+        terrain-studio) examples+=(Glade.terrainproject) ;;
+        svo-bake) runtime+=(svo_refine.hpp); examples+=(Grazing.obj); tests+=(refine.cpp) ;;
+        face-animation) examples+=(Sorrel.gltf) ;;
+    esac
+fi
 scheme="${app_name// /}"
 pattern="^$scheme-([0-9]+\.[0-9]+\.[0-9]+)-macOS-arm64-signed-only\.dmg$"
 [[ "$name" =~ $pattern ]] || fail "Expected a release.sh --signed image, not an Xcode transport or renamed artifact"
@@ -647,6 +659,122 @@ verify_precision() (
     esac
 )
 
+verify_field() (
+    [[ "$field_tests" == 1 ]] || return 0
+    mkdir -m 700 "$work/recovery-check/field"
+    cd "$work/recovery-check/field"
+    case "$cli" in
+        neural-motion)
+            "$tool" holdout --synthetic > Holdout.json
+            "$embedded" holdout --synthetic > Embedded.json
+            cmp Holdout.json Embedded.json || fail "Holdout changed between shipped tools"
+            [[ "$(plutil -extract playbackComplete raw -expect bool Holdout.json)" == true &&
+               "$(plutil -extract runs raw Holdout.json)" == 2 ]] || fail "Incomplete whole-take playback"
+            for rig in 0 1; do
+                local run="runs.$rig"
+                [[ "$(plutil -extract "$run.audit.fitFrames" raw Holdout.json)" == 768 &&
+                   "$(plutil -extract "$run.training" raw Holdout.json)" == 4 &&
+                   "$(plutil -extract "$run.takes" raw Holdout.json)" == 6 ]] || fail "Wrong holdout partition"
+                for take in 0 1 2 3 4 5; do
+                    [[ "$(plutil -extract "$run.takes.$take.predictions.cNearestRowDisagreements" raw Holdout.json)" == 0 ]] ||
+                        fail "C99 and Swift chose different neighbours"
+                done
+                for path in 1 3; do
+                    local item="$run.playback.$path"
+                    [[ "$(plutil -extract "$item.landing" raw Holdout.json)" == hostPlan &&
+                       "$(plutil -extract "$item.completedTicks" raw Holdout.json)" == 360 &&
+                       "$(plutil -extract "$item.limitedTicks" raw Holdout.json)" == 0 ]] ||
+                        fail "Unfinished planned landing"
+                done
+            done
+            echo 'Whole takes verified · four training takes and six held back per rig · C and Swift neighbours matched.'
+            ;;
+        neural-skin)
+            local arm="$volume/Examples/Dents.nskinproject"
+            "$tool" train "$arm" --out "$PWD/Host.nskinmodel" --reactions
+            "$embedded" check-reactions "$arm" --off-handle --profile --depth-mm 10 --vectors "$PWD/Point.csv" > Point.json
+            [[ "$(plutil -extract total raw Point.json)" == 77 &&
+               "$(plutil -extract nearestPassed raw Point.json)" == 30 &&
+               "$(plutil -extract trainingDepth raw -expect bool Point.json)" == false &&
+               "$(plutil -extract fittedPassed raw Point.json)" == 77 ]] || fail "Unexpected arm profile"
+            xcrun --sdk macosx clang -std=c99 -O2 -Wall -Wextra -Werror "$volume/Runtime/check_host.c" -lm -o contact
+            ./contact Host.nskinmodel Point.csv > Contact.txt
+            grep -Fq 'sites=77 ' Contact.txt && grep -Fq 'off-centre-implicit ' Contact.txt || fail "Missing C99 host evidence"
+            echo 'Contact host verified · 77 locations at 10 mm · passed both unstable controls and the off-centre hold.'
+            ;;
+        terrain-studio)
+            "$tool" scatter "$sample" --rules "$volume/Examples/Forest.json" --out "$PWD/Forest.terrainproject"
+            "$embedded" scatter-refresh "$PWD/Forest.terrainproject" "$volume/Examples/Glade.terrainproject" --runs 3 > Glade.json
+            [[ "$(plutil -extract tiles raw Glade.json)" == 16 &&
+               "$(plutil -extract regenerated raw Glade.json)" == 1 &&
+               "$(plutil -extract spacingChecked raw Glade.json)" == 4 &&
+               "$(plutil -extract instances raw Glade.json)" == 1227 &&
+               "$(plutil -extract equalBytesPerRun raw Glade.json)" == 32623 ]] || fail "Unexpected placement refresh"
+            echo 'Placement verified · one tile regenerated · four checked · all 32,623 bytes matched.'
+            ;;
+        svo-bake)
+            local obj="$volume/Examples/Grazing.obj"
+            "$tool" refine "$obj" --cell-cm 25 --out "$PWD/Sheets"
+            "$embedded" bake "$obj" --cell-cm 25 --out "$PWD/Surface.svo"
+            cmp Surface.svo Sheets/Scene.svo || fail "Precise ray pair changed base octree"
+            "$embedded" compare "$obj" --cell-cm 25 --width 128 --refine --json > Rays.json
+            [[ "$(plutil -extract refined_missed_triangle_hits raw Rays.json)" == 0 &&
+               "$(plutil -extract refined_extra_hits raw Rays.json)" == 0 &&
+               "$(plutil -extract refined_matched_hits raw Rays.json)" -gt 0 ]] || fail "Refinement changed coverage"
+            xcrun --sdk macosx clang++ -std=c++23 -O2 -Wall -Wextra -Werror "$volume/Tests/Runtime/refine.cpp" -o refine-test
+            ./refine-test Sheets/Scene.svo Sheets/Scene.svorefine grazing > Host.txt
+            grep -Fq '100000 rays' Host.txt || fail "Missing ray stress study"
+            echo 'Precision rays verified · base octree unchanged · 100,000 independent portable rays.'
+            ;;
+        neural-light)
+            local bake="$PWD/Correction" stats="Correction/Report.json"
+            "$tool" state-bake "$volume/Examples/Shutters.nlightproject" --out "$bake" --corrections
+            cmp "$work/recovery-check/Bake/States.nlight" "$bake/States.nlight" || fail "Correction changed the base field"
+            [[ "$(plutil -extract corrections.bytes raw "$stats")" == "$(stat -f %z "$bake/States.nlrc")" &&
+               "$(plutil -extract corrections.bytes raw "$stats")" -le "$(plutil -extract corrections.budget raw "$stats")" ]] ||
+                fail "Invalid correction size"
+            local pose=corrections.checks.15
+            [[ "$(plutil -extract "$pose.first" raw "$stats")" == 0 &&
+               "$(plutil -extract "$pose.second" raw "$stats")" == 2 &&
+               "$(plutil -extract "$pose.receivers" raw "$stats")" == 448 ]] || fail "Missing Open and Raised pair"
+            awk -v a="$(plutil -extract "$pose.ordered.relativeMSE" raw "$stats")" \
+                -v b="$(plutil -extract "$pose.corrected.relativeMSE" raw "$stats")" \
+                'BEGIN {exit !(b>=0 && b<a)}' || fail "Open and Raised error failed to improve"
+            "$embedded" state-decode "$bake/States.nlight" 1,0,1,0 0.7 0 1 0 1 0 \
+                --corrections "$bake/States.nlrc" > RGB.txt
+            "$work/recovery-check/decode-host" "$bake/States.nlight" 1 0 1 0 \
+                --corrections "$bake/States.nlrc" >> RGB.txt
+            awk 'NF!=3 {exit 1}
+                NR==1 {for (i=1;i<=3;i++) v[i]=$i}
+                NR==2 {for (i=1;i<=3;i++) if (($i-v[i])^2 > 1e-10) exit 1}
+                END {if (NR!=2) exit 1}' RGB.txt || fail "Corrected lighting diverged between C99 and the embedded CLI"
+            echo 'Light correction verified · base bytes preserved · C99 and native output agree.'
+            ;;
+        face-animation)
+            local model="$volume/Examples/Sorrel.gltf"
+            local line=("$volume/Examples/Closures.speech-info.json" --emotion happy --seed 42
+                        --targets "$volume/Examples/Moving.targets.json" --reactions "$volume/Examples/Reactions.json")
+            cmp "$model" "$resources/Sorrel.gltf" || fail "Bundled Sorrel differs from the example"
+            "$tool" rig-info "$model" > Model.json
+            [[ "$(plutil -extract slots raw Model.json)" == 52 ]] || fail "Missing portrait channels"
+            "$tool" bake "${line[@]}" --out "$PWD/Line.facetrack"
+            "$tool" bake "${line[@]}" --rig "$model" --out "$PWD/Direct.gltf"
+            "$embedded" convert "$PWD/Line.facetrack" --rig "$model" --out "$PWD/Converted.gltf"
+            cmp Direct.gltf Converted.gltf || fail "Rig conversion differs from direct performance export"
+            [[ "$(plutil -extract animations raw Direct.gltf)" -gt 0 ]] || fail "No animated portrait"
+            echo 'Sorrel verified · 52 channels · direct and round-trip glTF bytes matched.'
+            ;;
+        haptic-composer)
+            for language in en ja; do
+                plutil -extract 'Start 12-second test' raw -expect string "$resources/$language.lproj/Localizable.strings" >/dev/null
+            done
+            xcrun otool -L "$app/Contents/MacOS/$app_name" > Libraries.txt
+            grep -Fq '/GameController.framework/' Libraries.txt || fail "Missing controller bridge"
+            echo 'Controller panel verified · linked framework and two localizations · no device accessed.'
+            ;;
+    esac
+)
+
 verify_recovery() (
     case "$cli" in
         neural-motion|neural-skin|neural-light|terrain-studio|haptic-composer|svo-bake|face-animation) ;;
@@ -662,6 +790,7 @@ verify_recovery() (
         haptic-composer) verify_calibration ;;
     esac
     verify_precision
+    verify_field
 )
 
 verify_signature "$dmg" "$identifier.dmg" dmg
