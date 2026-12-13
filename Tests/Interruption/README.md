@@ -1,0 +1,11 @@
+# Studio Link interrupted publication test
+
+Run `./script/test_interruption.sh` from the project root on macOS with Xcode command-line tools and Python 3 available. The default seed is 917321. Pass `--seed 123` to exercise another sequence. The runner prints the sender source SHA-256, seed, interruption counts and elapsed time. It creates and removes a private directory under `build/` and passes its channel root explicitly to every send.
+
+The runner compiles the current Swift sender twice. The ordinary executable performs all warm-up and recovery sends. A temporary copy contains exit checkpoints around the actual publication and retirement operations. Each of 1,000 fresh test children calls Darwin `_exit(87)` at one seeded checkpoint. This skips Swift cleanup and lets the operating system release the writer lock. No process receives a signal.
+
+The journal, asset, ticket and head each have six checkpoints. They cover opening the staging file, writing a random nonempty proper prefix, completing the write, finishing synchronization, entering rename and returning from rename. The synchronization and pre-rename markers are adjacent in the current sender. Four additional checkpoints follow removal of the expired asset, ticket, acknowledgement and transaction journal. A changed source anchor or an unvisited checkpoint fails the test.
+
+The head rename determines whether the send committed. After each interruption and each subsequent successful send, an independent queue model checks the exact expected head, every committed ticket, payload bytes and CRC-32. The public C99 receiver opens the channel, polls and acknowledges only newly committed sequences, then must report idle. The next sender uses another asset kind, so an abandoned slot cannot hide behind a same-path overwrite. The on-disk file set after recovery must contain exactly the live assets, tickets, acknowledgements, writer lock and head. The queue retains 32 entries in each active stream and one untouched asset ID.
+
+This tests process death on a local filesystem. It does not simulate power loss, torn filesystem metadata or simultaneous host swaps. The synthetic payloads exercise the transport and its format headers only. The game remains responsible for loading actual assets.

@@ -1,0 +1,953 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		23B6541DA6321653346D673E /* libStudioLink.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 810A028206142776AAC457E4 /* libStudioLink.a */; };
+		24BC4B1240B6301FF132C7AE /* libStudioBenchKit.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 04240427C300B45C6B63443A /* libStudioBenchKit.a */; };
+		2C56E9BD573E7831D122480F /* ReportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78490B71BB84E5B7A73087E3 /* ReportTests.swift */; };
+		36732EECF75FD0FE7634CC6B /* StudioLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54517F8F97C3D779E56CF61E /* StudioLink.swift */; };
+		5B5A4D15D6AF9D36FFE4B5C9 /* ReportCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2BCBA5B2224F5FA2210BC7 /* ReportCommand.swift */; };
+		5C7DBE94D6965E70D4F7EA54 /* ReportCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3435ED72DA84271CE63D11E4 /* ReportCore.swift */; };
+		8114953DCF263881C5753413 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99AFAE1989F65EBC76F2E53 /* main.swift */; };
+		AB6DA283A469E98A9CBA6278 /* libStudioLink.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 810A028206142776AAC457E4 /* libStudioLink.a */; };
+		B27CDFCEA43EEEC8E6B735B0 /* libStudioBenchKit.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 04240427C300B45C6B63443A /* libStudioBenchKit.a */; };
+		D03DD99905B93F2D39014A8A /* LinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E4C39939FDEF2A3A85C7ABC /* LinkTests.swift */; };
+		DC330DB17932E6A487012B22 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAFAD21A8174C7CC08DABD30 /* main.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7B9BD40959356756FE9CE50A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5119027EA9CE9B0C6177EB07 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 467738FDE203DBEA6F5F5575;
+			remoteInfo = StudioLink;
+		};
+		8A577E3A53942624932C5393 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5119027EA9CE9B0C6177EB07 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07868DE20B9CF7DB8EFD295C;
+			remoteInfo = StudioBenchKit;
+		};
+		C201A696CC2DF5971FFCECB8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5119027EA9CE9B0C6177EB07 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 467738FDE203DBEA6F5F5575;
+			remoteInfo = StudioLink;
+		};
+		E71BE7940408A6E7CF848526 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5119027EA9CE9B0C6177EB07 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07868DE20B9CF7DB8EFD295C;
+			remoteInfo = StudioBenchKit;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		04240427C300B45C6B63443A /* libStudioBenchKit.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libStudioBenchKit.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		0AD065FA0A6B37DADA0F6608 /* NOTICE */ = {isa = PBXFileReference; path = NOTICE; sourceTree = "<group>"; };
+		1C5EC9505335C92477C1E6D3 /* Sender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sender.swift; sourceTree = "<group>"; };
+		21E75C5D25B71E6846121169 /* test_session.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test_session.sh; sourceTree = "<group>"; };
+		262A49CBFCBDD20DE043F198 /* StudioBenchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StudioBenchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		277B5CD87A3A6280F0D168B3 /* SessionChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionChecks.swift; sourceTree = "<group>"; };
+		2EB048EB83F117959AE9727A /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		3016E7F61A828771CFF6CCB6 /* STUDIO_BENCH.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = STUDIO_BENCH.md; sourceTree = "<group>"; };
+		3435ED72DA84271CE63D11E4 /* ReportCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportCore.swift; sourceTree = "<group>"; };
+		4B23BAB84D13D5DB3791CEF3 /* receiver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = receiver.c; sourceTree = "<group>"; };
+		4E4C39939FDEF2A3A85C7ABC /* LinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkTests.swift; sourceTree = "<group>"; };
+		51914E4EDBF1622F6C83CC96 /* studiolink.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = studiolink.h; sourceTree = "<group>"; };
+		54517F8F97C3D779E56CF61E /* StudioLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioLink.swift; sourceTree = "<group>"; };
+		575AB9CA86DAB6278FE433A5 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
+		628F276E79AB01C8C5981853 /* test_interruption.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test_interruption.sh; sourceTree = "<group>"; };
+		713729252801305CD8653091 /* check_copies.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = check_copies.sh; sourceTree = "<group>"; };
+		738A05979B1B2BE4BD276AA0 /* STUDIOLINK.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = STUDIOLINK.md; sourceTree = "<group>"; };
+		78490B71BB84E5B7A73087E3 /* ReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportTests.swift; sourceTree = "<group>"; };
+		810A028206142776AAC457E4 /* libStudioLink.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libStudioLink.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		90F3FD0E4760B8ADD5AC358C /* GameLinkButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameLinkButton.swift; sourceTree = "<group>"; };
+		98BF91F0F0BEC526FEB6CB22 /* check_link.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = check_link.sh; sourceTree = "<group>"; };
+		9C581BEA8629C5450EAB2BFE /* StudioLinkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StudioLinkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A3F0A50F3FF56E13B555031A /* receiver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = receiver.c; sourceTree = "<group>"; };
+		A73A341EA7D85222B76941E7 /* check_bench_core.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = check_bench_core.py; sourceTree = "<group>"; };
+		B20A6B56BBDD9E790700E2F2 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
+		BB2BCBA5B2224F5FA2210BC7 /* ReportCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportCommand.swift; sourceTree = "<group>"; };
+		C9F16AD6252F804C724B0166 /* test_host.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = test_host.sh; sourceTree = "<group>"; };
+		CE599EE14B881B5EB0AA47F3 /* studio-link */ = {isa = PBXFileReference; includeInIndex = 0; path = "studio-link"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D351B065D917DCE3BAD165F0 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
+		D7BAD5467DFE08E46F4A2619 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		DAFAD21A8174C7CC08DABD30 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		DE2A6F46D63068D46F9FE74D /* run.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = run.py; sourceTree = "<group>"; };
+		E2AC862416026DFBDF289B0B /* observe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = observe.c; sourceTree = "<group>"; };
+		E8FFE6B0226A8A548113081C /* studio-bench */ = {isa = PBXFileReference; includeInIndex = 0; path = "studio-bench"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E99AFAE1989F65EBC76F2E53 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		FF0C29FE9877E6DAD03A3ED2 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1A6C51FE108306D41AA68F37 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB6DA283A469E98A9CBA6278 /* libStudioLink.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9F95AB7ED25B49B8C38DC064 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B27CDFCEA43EEEC8E6B735B0 /* libStudioBenchKit.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C8CF41B78C11964F0FFB21E9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				24BC4B1240B6301FF132C7AE /* libStudioBenchKit.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E926413C47E1BA9061157F4E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				23B6541DA6321653346D673E /* libStudioLink.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		10915033BB7FE9C712E0C019 /* Runtime */ = {
+			isa = PBXGroup;
+			children = (
+				51914E4EDBF1622F6C83CC96 /* studiolink.h */,
+			);
+			path = Runtime;
+			sourceTree = "<group>";
+		};
+		327E137DAE12AF523FDE6DF4 /* Examples */ = {
+			isa = PBXGroup;
+			children = (
+				90F3FD0E4760B8ADD5AC358C /* GameLinkButton.swift */,
+				4B23BAB84D13D5DB3791CEF3 /* receiver.c */,
+			);
+			path = Examples;
+			sourceTree = "<group>";
+		};
+		3CBF3F5210E597C9F8DB2701 /* StudioBenchTests */ = {
+			isa = PBXGroup;
+			children = (
+				78490B71BB84E5B7A73087E3 /* ReportTests.swift */,
+			);
+			path = StudioBenchTests;
+			sourceTree = "<group>";
+		};
+		3F488B6F08F736CADBD717D2 /* StudioLinkTests */ = {
+			isa = PBXGroup;
+			children = (
+				4E4C39939FDEF2A3A85C7ABC /* LinkTests.swift */,
+			);
+			path = StudioLinkTests;
+			sourceTree = "<group>";
+		};
+		47A0B1B1C8D8EF194D5BD203 /* script */ = {
+			isa = PBXGroup;
+			children = (
+				A73A341EA7D85222B76941E7 /* check_bench_core.py */,
+				713729252801305CD8653091 /* check_copies.sh */,
+				98BF91F0F0BEC526FEB6CB22 /* check_link.sh */,
+				C9F16AD6252F804C724B0166 /* test_host.sh */,
+				628F276E79AB01C8C5981853 /* test_interruption.sh */,
+				21E75C5D25B71E6846121169 /* test_session.sh */,
+			);
+			path = script;
+			sourceTree = "<group>";
+		};
+		4D0C3B29B333E40F2D42613D /* Host */ = {
+			isa = PBXGroup;
+			children = (
+				A3F0A50F3FF56E13B555031A /* receiver.c */,
+				1C5EC9505335C92477C1E6D3 /* Sender.swift */,
+			);
+			path = Host;
+			sourceTree = "<group>";
+		};
+		71C1EF3B04C8BBE1159329AD /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				277B5CD87A3A6280F0D168B3 /* SessionChecks.swift */,
+			);
+			path = Session;
+			sourceTree = "<group>";
+		};
+		72606C4E4CF335C770601241 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				04240427C300B45C6B63443A /* libStudioBenchKit.a */,
+				810A028206142776AAC457E4 /* libStudioLink.a */,
+				E8FFE6B0226A8A548113081C /* studio-bench */,
+				CE599EE14B881B5EB0AA47F3 /* studio-link */,
+				262A49CBFCBDD20DE043F198 /* StudioBenchTests.xctest */,
+				9C581BEA8629C5450EAB2BFE /* StudioLinkTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		72B4EB4BE7EA5F76B77FA066 = {
+			isa = PBXGroup;
+			children = (
+				575AB9CA86DAB6278FE433A5 /* LICENSE */,
+				0AD065FA0A6B37DADA0F6608 /* NOTICE */,
+				D351B065D917DCE3BAD165F0 /* Package.swift */,
+				B20A6B56BBDD9E790700E2F2 /* project.yml */,
+				D7BAD5467DFE08E46F4A2619 /* README.md */,
+				3016E7F61A828771CFF6CCB6 /* STUDIO_BENCH.md */,
+				738A05979B1B2BE4BD276AA0 /* STUDIOLINK.md */,
+				327E137DAE12AF523FDE6DF4 /* Examples */,
+				10915033BB7FE9C712E0C019 /* Runtime */,
+				47A0B1B1C8D8EF194D5BD203 /* script */,
+				A65DC15033E356B756E6C67D /* Sources */,
+				7341C32A33A0EA0C053B8B34 /* Tests */,
+				72606C4E4CF335C770601241 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7341C32A33A0EA0C053B8B34 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				4D0C3B29B333E40F2D42613D /* Host */,
+				965BA69E46BB98E23926D04E /* Interruption */,
+				71C1EF3B04C8BBE1159329AD /* Session */,
+				3CBF3F5210E597C9F8DB2701 /* StudioBenchTests */,
+				3F488B6F08F736CADBD717D2 /* StudioLinkTests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		75575AC4F45C054550107963 /* StudioLink */ = {
+			isa = PBXGroup;
+			children = (
+				54517F8F97C3D779E56CF61E /* StudioLink.swift */,
+			);
+			path = StudioLink;
+			sourceTree = "<group>";
+		};
+		80F0515AC3DE985C3D2E8E46 /* BenchCLI */ = {
+			isa = PBXGroup;
+			children = (
+				DAFAD21A8174C7CC08DABD30 /* main.swift */,
+			);
+			path = BenchCLI;
+			sourceTree = "<group>";
+		};
+		965BA69E46BB98E23926D04E /* Interruption */ = {
+			isa = PBXGroup;
+			children = (
+				FF0C29FE9877E6DAD03A3ED2 /* main.swift */,
+				E2AC862416026DFBDF289B0B /* observe.c */,
+				2EB048EB83F117959AE9727A /* README.md */,
+				DE2A6F46D63068D46F9FE74D /* run.py */,
+			);
+			path = Interruption;
+			sourceTree = "<group>";
+		};
+		9DD4E3EE2BF01A8C2B45B760 /* StudioBenchKit */ = {
+			isa = PBXGroup;
+			children = (
+				BB2BCBA5B2224F5FA2210BC7 /* ReportCommand.swift */,
+				3435ED72DA84271CE63D11E4 /* ReportCore.swift */,
+			);
+			path = StudioBenchKit;
+			sourceTree = "<group>";
+		};
+		A65DC15033E356B756E6C67D /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				80F0515AC3DE985C3D2E8E46 /* BenchCLI */,
+				C8F22E4A40002D93134EDB18 /* CLI */,
+				9DD4E3EE2BF01A8C2B45B760 /* StudioBenchKit */,
+				75575AC4F45C054550107963 /* StudioLink */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		C8F22E4A40002D93134EDB18 /* CLI */ = {
+			isa = PBXGroup;
+			children = (
+				E99AFAE1989F65EBC76F2E53 /* main.swift */,
+			);
+			path = CLI;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		07868DE20B9CF7DB8EFD295C /* StudioBenchKit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0D2B15C2EA97AD176DA492CF /* Build configuration list for PBXNativeTarget "StudioBenchKit" */;
+			buildPhases = (
+				40970DDB9B824CDA5383F059 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StudioBenchKit;
+			packageProductDependencies = (
+			);
+			productName = StudioBenchKit;
+			productReference = 04240427C300B45C6B63443A /* libStudioBenchKit.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		467738FDE203DBEA6F5F5575 /* StudioLink */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EF1E4AAE3C4B0EE1C10D0E9E /* Build configuration list for PBXNativeTarget "StudioLink" */;
+			buildPhases = (
+				D8F99D5D6DB60E96B606BDB8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StudioLink;
+			packageProductDependencies = (
+			);
+			productName = StudioLink;
+			productReference = 810A028206142776AAC457E4 /* libStudioLink.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		90CD4E0C380E84E956AE202F /* LinkCLI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3EDD41BF7A1B42988E4CA428 /* Build configuration list for PBXNativeTarget "LinkCLI" */;
+			buildPhases = (
+				DE2AC4C38BEE2571B4142BCD /* Sources */,
+				E926413C47E1BA9061157F4E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1D3C2E26162B13BB51065D45 /* PBXTargetDependency */,
+			);
+			name = LinkCLI;
+			packageProductDependencies = (
+			);
+			productName = LinkCLI;
+			productReference = CE599EE14B881B5EB0AA47F3 /* studio-link */;
+			productType = "com.apple.product-type.tool";
+		};
+		9E1FFBA33537B151CE132F53 /* StudioLinkTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 150F7615F832E94884D1B33C /* Build configuration list for PBXNativeTarget "StudioLinkTests" */;
+			buildPhases = (
+				47FBF94C58ADA3930CB96151 /* Sources */,
+				1A6C51FE108306D41AA68F37 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3152C6C912FEA21968923E4A /* PBXTargetDependency */,
+			);
+			name = StudioLinkTests;
+			packageProductDependencies = (
+			);
+			productName = StudioLinkTests;
+			productReference = 9C581BEA8629C5450EAB2BFE /* StudioLinkTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		BCB5A1E493ACD006CEC94BA2 /* BenchCLI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A27F8D4DA900B375273F1300 /* Build configuration list for PBXNativeTarget "BenchCLI" */;
+			buildPhases = (
+				1B3B2EF1029B84BE149A43AE /* Sources */,
+				C8CF41B78C11964F0FFB21E9 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				03F8C6D50104D16FD306B540 /* PBXTargetDependency */,
+			);
+			name = BenchCLI;
+			packageProductDependencies = (
+			);
+			productName = BenchCLI;
+			productReference = E8FFE6B0226A8A548113081C /* studio-bench */;
+			productType = "com.apple.product-type.tool";
+		};
+		E7218044EAAB22DA99BC1A02 /* StudioBenchTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0011CCF813EB23882EDF3631 /* Build configuration list for PBXNativeTarget "StudioBenchTests" */;
+			buildPhases = (
+				6D45956D0FA388CB9BAA53D0 /* Sources */,
+				9F95AB7ED25B49B8C38DC064 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B543A770178B6F257791A25A /* PBXTargetDependency */,
+			);
+			name = StudioBenchTests;
+			packageProductDependencies = (
+			);
+			productName = StudioBenchTests;
+			productReference = 262A49CBFCBDD20DE043F198 /* StudioBenchTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5119027EA9CE9B0C6177EB07 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					07868DE20B9CF7DB8EFD295C = {
+						ProvisioningStyle = Manual;
+					};
+					467738FDE203DBEA6F5F5575 = {
+						ProvisioningStyle = Manual;
+					};
+					90CD4E0C380E84E956AE202F = {
+						ProvisioningStyle = Manual;
+					};
+					9E1FFBA33537B151CE132F53 = {
+						ProvisioningStyle = Manual;
+					};
+					BCB5A1E493ACD006CEC94BA2 = {
+						ProvisioningStyle = Manual;
+					};
+					E7218044EAAB22DA99BC1A02 = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 975349A5C07243B13722F180 /* Build configuration list for PBXProject "StudioSuite" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 72B4EB4BE7EA5F76B77FA066;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BCB5A1E493ACD006CEC94BA2 /* BenchCLI */,
+				90CD4E0C380E84E956AE202F /* LinkCLI */,
+				07868DE20B9CF7DB8EFD295C /* StudioBenchKit */,
+				E7218044EAAB22DA99BC1A02 /* StudioBenchTests */,
+				467738FDE203DBEA6F5F5575 /* StudioLink */,
+				9E1FFBA33537B151CE132F53 /* StudioLinkTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1B3B2EF1029B84BE149A43AE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC330DB17932E6A487012B22 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		40970DDB9B824CDA5383F059 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5B5A4D15D6AF9D36FFE4B5C9 /* ReportCommand.swift in Sources */,
+				5C7DBE94D6965E70D4F7EA54 /* ReportCore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		47FBF94C58ADA3930CB96151 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D03DD99905B93F2D39014A8A /* LinkTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6D45956D0FA388CB9BAA53D0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2C56E9BD573E7831D122480F /* ReportTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D8F99D5D6DB60E96B606BDB8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				36732EECF75FD0FE7634CC6B /* StudioLink.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE2AC4C38BEE2571B4142BCD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8114953DCF263881C5753413 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		03F8C6D50104D16FD306B540 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07868DE20B9CF7DB8EFD295C /* StudioBenchKit */;
+			targetProxy = 8A577E3A53942624932C5393 /* PBXContainerItemProxy */;
+		};
+		1D3C2E26162B13BB51065D45 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 467738FDE203DBEA6F5F5575 /* StudioLink */;
+			targetProxy = C201A696CC2DF5971FFCECB8 /* PBXContainerItemProxy */;
+		};
+		3152C6C912FEA21968923E4A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 467738FDE203DBEA6F5F5575 /* StudioLink */;
+			targetProxy = 7B9BD40959356756FE9CE50A /* PBXContainerItemProxy */;
+		};
+		B543A770178B6F257791A25A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07868DE20B9CF7DB8EFD295C /* StudioBenchKit */;
+			targetProxy = E71BE7940408A6E7CF848526 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		173F14BC5F2762C099967723 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				DEFINES_MODULE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+			};
+			name = Debug;
+		};
+		19103FA9829503CB10BA00FA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.theisegoria.studiosuite.linktests;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) STUDIO_SUITE";
+			};
+			name = Release;
+		};
+		196CDFA23B5973BE203AE9B0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.theisegoria.studiosuite.bench;
+				PRODUCT_NAME = "studio-bench";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		332690A534F0560F916E1DD5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				DEFINES_MODULE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+			};
+			name = Release;
+		};
+		3A0C82EA28022BEF012D9998 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.theisegoria.studiosuite.link;
+				PRODUCT_NAME = "studio-link";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		3B0222736E554F3B0D27CF68 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				DEFINES_MODULE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+			};
+			name = Release;
+		};
+		4C57237FAD4A73ABCDED5E5D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.theisegoria.studiosuite.link;
+				PRODUCT_NAME = "studio-link";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		989B3689291883A8008382F3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A5B5E084C76DE0F28C30A422 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.theisegoria.studiosuite.bench;
+				PRODUCT_NAME = "studio-bench";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		CD6F95EFC30552ACDA04220B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				DEFINES_MODULE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+			};
+			name = Debug;
+		};
+		DFB3B608977FF01197882E56 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.theisegoria.studiosuite.linktests;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) STUDIO_SUITE";
+			};
+			name = Debug;
+		};
+		E0D927272D4CD52A5D26912B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E4AA91B1541FF3161216B8FB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.theisegoria.studiosuite.benchtests;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) STUDIO_SUITE";
+			};
+			name = Release;
+		};
+		FCCF477A8181FF82BFB6D05F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.theisegoria.studiosuite.benchtests;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) STUDIO_SUITE";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0011CCF813EB23882EDF3631 /* Build configuration list for PBXNativeTarget "StudioBenchTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FCCF477A8181FF82BFB6D05F /* Debug */,
+				E4AA91B1541FF3161216B8FB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0D2B15C2EA97AD176DA492CF /* Build configuration list for PBXNativeTarget "StudioBenchKit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD6F95EFC30552ACDA04220B /* Debug */,
+				3B0222736E554F3B0D27CF68 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		150F7615F832E94884D1B33C /* Build configuration list for PBXNativeTarget "StudioLinkTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DFB3B608977FF01197882E56 /* Debug */,
+				19103FA9829503CB10BA00FA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3EDD41BF7A1B42988E4CA428 /* Build configuration list for PBXNativeTarget "LinkCLI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C57237FAD4A73ABCDED5E5D /* Debug */,
+				3A0C82EA28022BEF012D9998 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		975349A5C07243B13722F180 /* Build configuration list for PBXProject "StudioSuite" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E0D927272D4CD52A5D26912B /* Debug */,
+				989B3689291883A8008382F3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A27F8D4DA900B375273F1300 /* Build configuration list for PBXNativeTarget "BenchCLI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5B5E084C76DE0F28C30A422 /* Debug */,
+				196CDFA23B5973BE203AE9B0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EF1E4AAE3C4B0EE1C10D0E9E /* Build configuration list for PBXNativeTarget "StudioLink" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				173F14BC5F2762C099967723 /* Debug */,
+				332690A534F0560F916E1DD5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5119027EA9CE9B0C6177EB07 /* Project object */;
+}

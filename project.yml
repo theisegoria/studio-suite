@@ -1,0 +1,117 @@
+name: StudioSuite
+options:
+  deploymentTarget:
+    macOS: "27.0"
+  xcodeVersion: "27.2"
+  createIntermediateGroups: true
+fileGroups:
+  - README.md
+  - LICENSE
+  - NOTICE
+  - STUDIOLINK.md
+  - STUDIO_BENCH.md
+  - Package.swift
+  - project.yml
+  - Examples
+  - Runtime
+  - script
+  - Tests/Host
+  - Tests/Interruption
+  - Tests/Session
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    ARCHS: arm64
+    MACOSX_DEPLOYMENT_TARGET: "27.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  StudioLink:
+    type: library.static
+    platform: macOS
+    sources: [Sources/StudioLink]
+    settings:
+      base:
+        DEFINES_MODULE: YES
+        SWIFT_INSTALL_OBJC_HEADER: NO
+        SKIP_INSTALL: YES
+  LinkCLI:
+    type: tool
+    productName: studio-link
+    platform: macOS
+    sources: [Sources/CLI]
+    dependencies:
+      - target: StudioLink
+    settings:
+      base:
+        PRODUCT_NAME: studio-link
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.theisegoria.studiosuite.link
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+    scheme:
+      commandLineArguments:
+        '--help': true
+      testTargets: [StudioLinkTests]
+      gatherCoverageData: false
+  StudioLinkTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/StudioLinkTests]
+    dependencies:
+      - target: StudioLink
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.theisegoria.studiosuite.linktests
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STUDIO_SUITE"
+  StudioBenchKit:
+    type: library.static
+    platform: macOS
+    sources: [Sources/StudioBenchKit]
+    settings:
+      base:
+        DEFINES_MODULE: YES
+        SWIFT_INSTALL_OBJC_HEADER: NO
+        SKIP_INSTALL: YES
+  BenchCLI:
+    type: tool
+    productName: studio-bench
+    platform: macOS
+    sources: [Sources/BenchCLI]
+    dependencies:
+      - target: StudioBenchKit
+    settings:
+      base:
+        PRODUCT_NAME: studio-bench
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.theisegoria.studiosuite.bench
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+    scheme:
+      commandLineArguments:
+        '--help': true
+      testTargets: [StudioBenchTests]
+      gatherCoverageData: false
+  StudioBenchTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/StudioBenchTests]
+    dependencies:
+      - target: StudioBenchKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.theisegoria.studiosuite.benchtests
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STUDIO_SUITE"
+schemes:
+  Studio Suite:
+    build:
+      targets:
+        LinkCLI: all
+        BenchCLI: all
+        StudioLinkTests: [test]
+        StudioBenchTests: [test]
+    test:
+      targets:
+        - StudioLinkTests
+        - StudioBenchTests
