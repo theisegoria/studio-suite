@@ -2,6 +2,19 @@
 
 Local development tools for the seven standalone macOS editors. Each public repository builds without this checkout. This project owns the shared offline [asset link](STUDIOLINK.md), its C99 receiver, [portable project history](STUDIO_PROJECT.md) and the [benchmark board](STUDIO_BENCH.md). It has no production network or game engine dependency.
 
+## Source workspace
+
+The local **Game Tools.xcworkspace** sits beside the seven clean public repositories. The **Game Tools** scheme selects all seven native test targets. **Game Tools Extended** adds the three independent Motion holdout tests, the full Skin contact cases and full-size Skin release preview. The extended run can take several minutes. Use an individual app scheme to launch an editor.
+
+For a source-only ZIP, run the following from this directory after the repos have been pushed and their remote heads checked.
+
+```sh
+mkdir -p build
+python3 -B script/workspace_source.py build/GameToolsSource.zip
+```
+
+The archive takes source files from each committed tree. The packer checks the configured GitHub origins, current branches, clean trees and local origin/main references. It does not contact GitHub. It resolves the two schemes against all 28 Xcode targets, preserves script permissions, records commit IDs and adds per-file SHA-256 checksums. Use a new output name each time. The receiver needs Xcode and the extracted source folders. Python is only used here to prepare the archive.
+
 ## Build
 
 Use macOS 27 and Xcode 27 on Apple silicon. Open `StudioSuite.xcodeproj` and select **Studio Suite** to build and run all three test targets. Choose **LinkCLI** or **BenchCLI** to run the corresponding command in the debugger. `project.yml` can regenerate the project with XcodeGen.
