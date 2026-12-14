@@ -4,7 +4,7 @@ Local development tools for the seven standalone macOS editors. Each public repo
 
 ## Source workspace
 
-The local **Game Tools.xcworkspace** sits beside the seven clean public repositories. The **Game Tools** scheme selects all seven native test targets. **Game Tools Extended** adds the three independent Motion holdout tests, the full Skin contact cases and full-size Skin release preview. The extended run can take several minutes. Use an individual app scheme to launch an editor.
+The local **Game Tools.xcworkspace** sits beside the seven clean public repositories. The **Game Tools** scheme selects all seven native test targets. **Game Tools Extended** adds Motion holdout and soak tests, the full Skin contact cases and full-size Skin release preview. The extended run can take several minutes. Use an individual app scheme to launch an editor.
 
 For a source-only ZIP, run the following from this directory after the repos have been pushed and their remote heads checked.
 
@@ -13,7 +13,9 @@ mkdir -p build
 python3 -B script/workspace_source.py build/GameToolsSource.zip
 ```
 
-The archive takes source files from each committed tree. The packer checks the configured GitHub origins, current branches, clean trees and local origin/main references. It does not contact GitHub. It resolves the two schemes against all 28 Xcode targets, preserves script permissions, records commit IDs and adds per-file SHA-256 checksums. Use a new output name each time. The receiver needs Xcode and the extracted source folders. Python is only used here to prepare the archive.
+The archive takes source files from each committed tree. The packer checks the configured GitHub origins, current branches, clean trees and local origin/main references. It does not contact GitHub. It resolves the two schemes against each app, CLI and test bundle, including their shared kit and companion libraries. It checks for product collisions, missing dependencies, cycles and disconnected libraries. Run `python3 -B script/test_workspace_source.py` for the layout checks.
+
+The packer preserves script permissions, records commit IDs and adds per-file SHA-256 checksums. Use a new output name each time. The receiver needs Xcode and the extracted source folders. Python is only used here to prepare and check the archive.
 
 ## Build
 

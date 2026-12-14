@@ -18,6 +18,10 @@ TOOLS = ("Neural Motion Studio", "Neural Skin Studio", "Haptic Composer",
          "Neural Light Studio", "Terrain Studio", "Voxel Octree Baker", "Face Animation Studio")
 SCHEMES = ("Game Tools", "Game Tools Extended")
 GATES = {"MOTION_HOLDOUT_FULL", "SKIN_FORCE_FULL", "SKIN_RELEASE_PREVIEW_FULL"}
+APPLICATION = "com.apple.product-type.application"
+COMMAND = "com.apple.product-type.tool"
+TESTS = "com.apple.product-type.bundle.unit-test"
+LIBRARY = "com.apple.product-type.library.static"
 
 
 def require(condition, message):
@@ -57,6 +61,44 @@ def load_sources(folder, name):
     return sha, "https://github.com/theisegoria/" + slug, entries
 
 
+def project_targets(name, objects, products):
+    """Resolve the app, CLI, tests and their local static libraries in one Mac project."""
+    native = {key: obj for key, obj in objects.items() if obj["isa"] == "PBXNativeTarget"}
+    prefix = name.replace(" ", "")
+    wanted = {APPLICATION: prefix, COMMAND: prefix + "CLI", TESTS: prefix + "Tests"}
+    roles, deps = {}, {}
+    for key, obj in native.items():
+        kind, label = obj["productType"], obj["name"]
+        require(kind == LIBRARY or (kind in wanted and label == wanted[kind] and kind not in roles),
+                f"Unexpected native target {name}/{label}")
+        if kind != LIBRARY:
+            roles[kind] = key
+        product = objects[obj["productReference"]]["path"]
+        require(product and product.casefold() not in products, "Conflicting workspace product " + product)
+        products.add(product.casefold())
+        deps[key] = {objects[d].get("target") for d in obj.get("dependencies", [])}
+        require(deps[key] <= native.keys(), f"Unknown dependency in {name}/{label}")
+    require(roles.keys() == wanted.keys(), f"Missing app, CLI or test bundle in {name}")
+    kits = [key for key, obj in native.items() if obj["name"] == prefix + "Kit" and obj["productType"] == LIBRARY]
+    require(len(kits) == 1 and all(kits[0] in deps[key] for key in roles.values()),
+            f"App, CLI and tests must link one shared kit in {name}")
+    require(roles[COMMAND] in deps[roles[APPLICATION]], "App is missing its command-line target in " + name)
+    reached = set()
+
+    def visit(key, path):
+        require(key not in path, "Cyclic dependency in " + name)
+        if key in reached:
+            return
+        for dep in deps[key]:
+            visit(dep, path | {key})
+        reached.add(key)
+
+    for key in roles.values():
+        visit(key, set())
+    require(reached == native.keys(), "Unreferenced static library in " + name)
+    return native
+
+
 def collect(base):
     workspace = "Game Tools.xcworkspace"
     contents = workspace + "/contents.xcworkspacedata"
@@ -66,7 +108,7 @@ def collect(base):
     require(sorted(locations) == sorted("group:" + k + "/" + v for k,v in projects.items()),
             "Workspace must reference the seven projects by relative path")
     files = {contents:(data, False)}
-    manifest, targets, tests, builds = [], {}, set(), set()
+    manifest, targets, tests, builds, products = [], {}, set(), set(), set()
     for name, project in projects.items():
         sha, url, entries = load_sources(base / name, name)
         files.update({name + "/" + k:v for k,v in entries.items()})
@@ -74,16 +116,14 @@ def collect(base):
         pbx = entries[project + "/project.pbxproj"][0]
         objects = json.loads(subprocess.check_output(
             ["plutil", "-convert", "json", "-o", "-", "--", "-"], input=pbx))["objects"]
-        for key, obj in objects.items():
-            if obj["isa"] != "PBXNativeTarget":
-                continue
+        for key, obj in project_targets(name, objects, products).items():
             pair = ("container:" + name + "/" + project, key)
             targets[pair] = (obj["name"], objects[obj["productReference"]]["path"])
-            if obj["productType"] == "com.apple.product-type.bundle.unit-test":
+            if obj["productType"] == TESTS:
                 tests.add(pair)
-            if obj["productType"] != "com.apple.product-type.library.static":
+            if obj["productType"] != LIBRARY:
                 builds.add(pair)
-    require((len(targets),len(tests),len(builds)) == (28,7,21), "Unexpected Xcode target layout")
+    require((len(tests), len(builds)) == (len(TOOLS), 3 * len(TOOLS)), "Unexpected Xcode target layout")
     for scheme in SCHEMES:
         path = workspace + "/xcshareddata/xcschemes/" + scheme + ".xcscheme"
         data = (base / path).read_bytes()
@@ -97,7 +137,9 @@ def collect(base):
                         "Stale target in " + scheme)
                 keys.append(pair)
             require(len(keys) == len(expected) and set(keys) == expected, "Incomplete " + section)
-        require(not root.findall(".//TestableReference[@skipped='YES']"), "Skipped project")
+        testables = root.findall(".//TestableReference")
+        require(len(testables) == len(tests) and all(t.get("skipped") == "NO" for t in testables),
+                "The workspace must enable all seven test targets")
         env = root.findall("TestAction/EnvironmentVariables/EnvironmentVariable")
         require({x.get("key") for x in env if x.get("isEnabled") == "YES" and x.get("value") == "1"}
                 == (GATES if scheme == SCHEMES[1] else set()), "Unexpected extended test selection")
@@ -111,8 +153,8 @@ Open [Game Tools.xcworkspace](Game%20Tools.xcworkspace) and choose My Mac.
 
 - Choose an individual app scheme and press Command-R to launch it.
 - Choose **Game Tools** and press Command-U for the routine suite.
-- Choose **Game Tools Extended** and press Command-U to include three whole-take
-  Motion tests, full Skin force cases and the full-sized release preview.
+- Choose **Game Tools Extended** and press Command-U to include Motion's extended
+  holdout and soak tests, full Skin force cases and the full-sized release preview.
   This run takes several minutes.
 - Choose the tool's CLI scheme to run its command-line program.
 
@@ -149,7 +191,8 @@ def package(base, destination):
                 require(archive.read(info)==data and bool((info.external_attr>>16)&0o111)==executable,
                         "Round-trip failure for "+key)
         os.link(output,destination)
-    print(f"{len(files)} files, 7 projects, 28 targets and 2 workspace schemes verified.")
+    print(f"{len(files)} files, {len(TOOLS)} apps, CLIs and test bundles, their static libraries "
+          f"and {len(SCHEMES)} workspace schemes verified.")
 
 
 if __name__ == "__main__":
