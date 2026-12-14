@@ -34,6 +34,8 @@ swift test
 
 `studio-bench` reads histories recorded by each tool's `bench` command. Run it on one or more project directories or history files with `--out` pointing to a new report folder. Each report includes an HTML file and a Markdown table.
 
+To investigate a noisy timing alert, [collect four fresh repeats](STUDIO_BENCH.md#confirm-a-numeric-alert) in a separate JSONL file and add `--confirm-with`. The original five-sample reference stays fixed. `--fail-on-confirmed` rejects pending evidence, confirmed regressions and immediate limit or hash failures.
+
 ## Project history
 
 The seven tools include independent copies of StudioHistory and their own project replay tests. The app restores the window’s undo and redo actions from the saved cursor. Each tool accepts the same `history` subcommands. `STUDIO_HISTORY_LONG=1 swift test -c release` runs the full 1,000-sequence seeded suite. Run `./script/test_history.sh` in an editor checkout for file-level CLI checks, including recovery of the original sample. You can pass a current and previous CLI as its first and second arguments to check older-reader compatibility.
