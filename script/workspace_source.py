@@ -17,7 +17,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 TOOLS = ("Neural Motion Studio", "Neural Skin Studio", "Haptic Composer",
          "Neural Light Studio", "Terrain Studio", "Voxel Octree Baker", "Face Animation Studio")
 SCHEMES = ("Game Tools", "Game Tools Extended")
-GATES = {"MOTION_HOLDOUT_FULL", "SKIN_FORCE_FULL", "SKIN_RELEASE_PREVIEW_FULL"}
+GATES = {"MOTION_HOLDOUT_FULL", "SKIN_FORCE_FULL", "SKIN_RELEASE_PREVIEW_FULL",
+         "STUDIO_HISTORY_LONG", "SVO_REFINED_LONG"}
 APPLICATION = "com.apple.product-type.application"
 COMMAND = "com.apple.product-type.tool"
 TESTS = "com.apple.product-type.bundle.unit-test"
@@ -27,6 +28,14 @@ LIBRARY = "com.apple.product-type.library.static"
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def validate_test_selection(root, scheme):
+    variables = root.findall("TestAction/EnvironmentVariables/EnvironmentVariable")
+    enabled = [(item.get("key"), item.get("value")) for item in variables if item.get("isEnabled") == "YES"]
+    expected = GATES if scheme == SCHEMES[1] else set()
+    require(len(enabled) == len(expected) and set(enabled) == {(key, "1") for key in expected},
+            "Unexpected extended test selection in " + scheme)
 
 
 def git(folder, *args):
@@ -140,9 +149,7 @@ def collect(base):
         testables = root.findall(".//TestableReference")
         require(len(testables) == len(tests) and all(t.get("skipped") == "NO" for t in testables),
                 "The workspace must enable all seven test targets")
-        env = root.findall("TestAction/EnvironmentVariables/EnvironmentVariable")
-        require({x.get("key") for x in env if x.get("isEnabled") == "YES" and x.get("value") == "1"}
-                == (GATES if scheme == SCHEMES[1] else set()), "Unexpected extended test selection")
+        validate_test_selection(root, scheme)
         files[path] = (data,False)
 
     files["Revisions.json"] = ((json.dumps(manifest,indent=2)+"\n").encode(),False)
@@ -154,7 +161,8 @@ Open [Game Tools.xcworkspace](Game%20Tools.xcworkspace) and choose My Mac.
 - Choose an individual app scheme and press Command-R to launch it.
 - Choose **Game Tools** and press Command-U for the routine suite.
 - Choose **Game Tools Extended** and press Command-U to include Motion's extended
-  holdout and soak tests, full Skin force cases and the full-sized release preview.
+  holdout and soak tests, full Skin force cases, the full-sized release preview,
+  long project history checks and Voxel's extended refinement tests.
   This run takes several minutes.
 - Choose the tool's CLI scheme to run its command-line program.
 

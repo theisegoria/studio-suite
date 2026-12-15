@@ -1,8 +1,9 @@
 """Exercise the workspace packer's target checks without opening Xcode or writing checkouts."""
 
 import unittest
+import xml.etree.ElementTree as ET
 
-from workspace_source import APPLICATION, COMMAND, LIBRARY, TESTS, project_targets
+from workspace_source import APPLICATION, COMMAND, LIBRARY, TESTS, project_targets, validate_test_selection
 
 
 def project(extra=True):
@@ -28,6 +29,25 @@ def project(extra=True):
 
 
 class WorkspaceTargets(unittest.TestCase):
+    def test_extended_selection_is_complete_and_exclusive(self):
+        root = ET.fromstring("<Scheme><TestAction><EnvironmentVariables/></TestAction></Scheme>")
+        validate_test_selection(root, "Game Tools")
+        variables = root.find("TestAction/EnvironmentVariables")
+        for key in ("MOTION_HOLDOUT_FULL", "SKIN_FORCE_FULL", "SKIN_RELEASE_PREVIEW_FULL",
+                    "STUDIO_HISTORY_LONG", "SVO_REFINED_LONG"):
+            ET.SubElement(variables, "EnvironmentVariable", key=key, isEnabled="YES", value="1")
+        validate_test_selection(root, "Game Tools Extended")
+        with self.assertRaises(ValueError):
+            validate_test_selection(root, "Game Tools")
+        for item in variables:
+            item.set("isEnabled", "NO")
+            with self.assertRaises(ValueError):
+                validate_test_selection(root, "Game Tools Extended")
+            item.set("isEnabled", "YES")
+        variables.append(variables[0])
+        with self.assertRaises(ValueError):
+            validate_test_selection(root, "Game Tools Extended")
+
     def test_basic_and_companion_layouts(self):
         for extra in [False, True]:
             self.assertEqual(len(project_targets("De mo", project(extra), set())), 4 + int(extra))

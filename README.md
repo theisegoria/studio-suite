@@ -4,7 +4,7 @@ Local development tools for the seven standalone macOS editors. Each public repo
 
 ## Source workspace
 
-The local **Game Tools.xcworkspace** sits beside the seven clean public repositories. The **Game Tools** scheme selects all seven native test targets. **Game Tools Extended** adds Motion holdout and soak tests, the full Skin contact cases and full-size Skin release preview. The extended run can take several minutes. Use an individual app scheme to launch an editor.
+The local **Game Tools.xcworkspace** sits beside the seven clean public repositories. The **Game Tools** scheme selects all seven native test targets. **Game Tools Extended** adds Motion holdout and soak tests, full Skin contact cases and full-size Skin release preview, 1,000-sequence project history checks and long Voxel refinement tests. The extended run can take several minutes. Use an individual app scheme to launch an editor.
 
 For a source-only ZIP, run the following from this directory after the repos have been pushed and their remote heads checked.
 
