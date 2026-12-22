@@ -64,7 +64,7 @@ def compile_test(work):
     copy.write_text(instrument(original))
     for source, name in ((SOURCE, "sender"), (copy, "interrupted")):
         subprocess.run(["xcrun", "swiftc", "-O", "-swift-version", "6", "-module-cache-path",
-                        work / "modules", source, TESTS / "main.swift", "-o", work / name], check=True)
+                        work / "modules", source, SOURCE.with_name("Standalone.swift"), TESTS / "main.swift", "-o", work / name], check=True)
     lib = work / "observe.dylib"
     subprocess.run(["xcrun", "clang", "-std=c99", "-O2", "-dynamiclib", "-Wall", "-Wextra",
                     "-Werror", "-IRuntime", TESTS / "observe.c", "-o", lib], check=True)
