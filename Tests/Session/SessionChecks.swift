@@ -5,7 +5,7 @@ import Dispatch
 import Foundation
 
 private func require(_ condition: Bool,_ message: String) throws {
-    guard condition else { throw LinkError(message) }
+    guard condition else { throw LinkError(verbatim:message) }
 }
 
 /// Models a synchronous engine which cannot be interrupted halfway through a bake.

@@ -4,7 +4,7 @@ import SwiftUI
 import StudioKit
 
 private func check(_ value: Bool,_ message: String) throws {
-    guard value else { throw HistoryError(message) }
+    guard value else { throw HistoryError(verbatim:message) }
 }
 
 /// Each app draws the sample here when a script asks for a launch check.

@@ -284,24 +284,24 @@ public enum StudioBench {
                 inputs.append(URL(fileURLWithPath:token))
                 continue
             }
-            guard options.insert(token).inserted else { throw StudioError(usage) }
+            guard options.insert(token).inserted else { throw StudioError(verbatim:usage) }
             switch token {
             case "--fail-on-regression": fail = true
             case "--fail-on-confirmed": failConfirmed = true
             case "--out", "--aliases", "--confirm-with":
                 guard let path = args.next(), !path.isEmpty, !path.hasPrefix("--") else {
-                    throw StudioError(usage)
+                    throw StudioError(verbatim:usage)
                 }
                 let url = URL(fileURLWithPath:path)
                 if token == "--out" { output = url }
                 else if token == "--aliases" { aliasFile = url }
                 else { confirmationFile = url }
-            default: throw StudioError(usage)
+            default: throw StudioError(verbatim:usage)
             }
         }
         let fm = FileManager.default
         guard let output, !inputs.isEmpty, !failConfirmed || (!fail && confirmationFile != nil) else {
-            throw StudioError(usage)
+            throw StudioError(verbatim:usage)
         }
         guard !fm.fileExists(atPath:output.path) else {
             throw StudioError("Choose a new report folder. \(output.path) already exists.")

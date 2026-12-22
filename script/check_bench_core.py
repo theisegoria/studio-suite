@@ -16,6 +16,7 @@ still regenerates only the suite copy from matching, reviewed tool sources.
 """
 import argparse
 import hashlib
+import re
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "Sources/StudioBenchKit/ReportCore.swift"
@@ -50,12 +51,12 @@ DISPATCH = b'''        if arguments.first == "report" { return try reportCommand
         while !args.isEmpty {
             let a = args.removeFirst()
             guard seen.insert(a).inserted, let value = args.first, !value.hasPrefix("--") else {
-                throw StudioError(usage)
+                throw StudioError(verbatim:usage)
             }
             args.removeFirst()
             if a == "--out" { output = URL(fileURLWithPath:value) }
             else if a == "--gate", ["cpu","gpu","long"].contains(value) { gate = value }
-            else { throw StudioError(usage) }
+            else { throw StudioError(verbatim:usage) }
         }
 '''
 
@@ -110,6 +111,11 @@ The extra column reports each repeat. Independent noise can cancel an isolated s
 """.encode()
 
 
+def dispatched(source):
+    """Each tool lists only the gates it can run, so compare the dispatch with any list."""
+    return re.sub(rb'\["cpu"(?:,"(?:gpu|long)")*\]\.contains', b'["cpu","gpu","long"].contains', source)
+
+
 def regular(path):
     if path.is_symlink() or not path.is_file():
         raise SystemExit(f"Expected a regular source file at {path}")
@@ -127,7 +133,7 @@ def migration(source):
     if digest(core) == LEGACY or not core.endswith(b"\n}\n") or core.count(START) != 1:
         raise SystemExit("The suite core is not ready for migration.")
     if model == core:
-        if (DISPATCH not in old or TEST not in old_tests or GUIDE not in old_guide
+        if (DISPATCH not in dispatched(old) or TEST not in old_tests or GUIDE not in old_guide
                 or digest(old).encode() not in old_guide):
             raise SystemExit(f"Review partially applied migration in {root}")
         return []
