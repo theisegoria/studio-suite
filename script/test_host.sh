@@ -20,8 +20,8 @@ awk '
 { print }
 END { if (matches != 1) exit 1 }
 ' Sources/StudioLink/StudioLink.swift > "$work/StudioLink.swift"
-swiftc -O -parse-as-library -module-cache-path "$work/modules" Sources/StudioLink/StudioLink.swift Tests/Host/Sender.swift -o "$work/send"
-swiftc -O -parse-as-library -module-cache-path "$work/modules" "$work/StudioLink.swift" Tests/Host/Sender.swift -o "$work/probe"
+swiftc -O -parse-as-library -module-cache-path "$work/modules" Sources/StudioLink/{StudioLink,Standalone}.swift Tests/Host/Sender.swift -o "$work/send"
+swiftc -O -parse-as-library -module-cache-path "$work/modules" "$work/StudioLink.swift" Sources/StudioLink/Standalone.swift Tests/Host/Sender.swift -o "$work/probe"
 clang -std=c99 -O2 -Wall -Wextra -Werror -IRuntime Tests/Host/receiver.c -o "$work/host"
 clang -std=c99 -O2 -Wall -Wextra -Werror -IRuntime Tests/Host/volume.c -o "$work/volume"
 "$work/volume"

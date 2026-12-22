@@ -4,6 +4,7 @@ import Foundation
 public enum Studio {
     public static let identifier = "io.github.theisegoria.historyfixture"
     public static let cli = "haptic-composer"
+    public static let version = "0.0.0"
     public static let projectExtension = "hapticrules"
 }
 

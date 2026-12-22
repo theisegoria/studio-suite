@@ -29,6 +29,7 @@ final class ExportGate: Sendable {
 }
 
 enum Studio {
+    static let version = "0.0.0"
     static let cli = "terrain-studio"
     static let projectExtension = "terrainproject"
 }

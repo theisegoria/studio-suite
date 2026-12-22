@@ -17,7 +17,9 @@ for tool in "$@"; do
     cmp script/check_link.sh "$tool/script/check_link.sh"
     (cd "$tool" && shasum -a 256 -c --quiet script/studio-project-1.0.sha256)
     name="$(awk -F'"' '/let cli =/{print $2; exit}' "$tool/Sources/Kit/Studio.swift")"
-    for file in Sources/StudioHistory/*.swift; do cmp "$file" "$tool/Sources/Kit/$(basename "$file")"; done
+    for file in Sources/StudioHistory/*.swift; do
+        [[ "$file" = */Standalone.swift ]] || cmp "$file" "$tool/Sources/Kit/$(basename "$file")"
+    done
     for file in Tests/StudioHistoryTests/*.swift; do cmp "$file" "$tool/Tests/KitTests/$(basename "$file")"; done
     cmp "Tests/ToolFixtures/$name.swift" "$tool/Tests/KitTests/ProjectHistoryTests.swift"
     cmp Examples/StudioDocument.swift "$tool/App/StudioDocument.swift"
