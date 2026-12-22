@@ -1,18 +1,29 @@
 #!/bin/bash
-# Verify one release.sh --signed image. Xcode-only transport images are unsupported.
-# Accepts recovery previews by default and later payloads with --precision or --field.
-# No app launch, signing, notarization, approval changes or repository dependency.
+# Verify one release.sh --signed or --notarize image. Xcode-only transport images are
+# unsupported. A file name without a suffix claims notarization, so that image must carry
+# Apple's tickets and pass Gatekeeper. Accepts recovery previews by default and later
+# payloads with --precision or --field. --files compares the image with a tool's
+# script/release-files.txt in place of the lists below.
+# No app launch, signing, notarization, approval changes or other repository dependency.
 set -euo pipefail
 umask 077
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 precision=0
 field_tests=0
-case "${1:-}" in
-    --precision) precision=1; shift ;;
-    --field) precision=1; field_tests=1; shift ;;
-esac
-[[ $# -eq 1 && "$1" == /*-signed-only.dmg ]] || fail "usage: $0 [--precision|--field] /absolute/path/Product-version-macOS-arm64-signed-only.dmg"
+manifest=""
+usage="usage: $0 [--precision|--field] [--files /absolute/path/release-files.txt] /absolute/path/Product-version-macOS-arm64[-signed-not-notarized].dmg"
+while [[ "${1:-}" == --* ]]; do
+    case "$1" in
+        --precision) precision=1; shift ;;
+        --field) precision=1; field_tests=1; shift ;;
+        --files)
+            [[ $# -ge 2 && "$2" == /* && -f "$2" && -s "$2" && ! -L "$2" ]] || fail "$usage"
+            manifest="$2"; shift 2 ;;
+        *) fail "$usage" ;;
+    esac
+done
+[[ $# -eq 1 && "$1" == /*.dmg ]] || fail "$usage"
 dmg="$1"
 [[ -f "$dmg" && -s "$dmg" && ! -L "$dmg" && -f "$dmg.sha256" && -s "$dmg.sha256" && ! -L "$dmg.sha256" ]] || fail "Missing regular image or adjacent .sha256"
 name="$(basename "$dmg")"
@@ -73,11 +84,27 @@ if [[ "$field_tests" == 1 ]]; then
     esac
 fi
 scheme="${app_name// /}"
-pattern="^$scheme-([0-9]+\.[0-9]+\.[0-9]+)-macOS-arm64-signed-only\.dmg$"
-[[ "$name" =~ $pattern ]] || fail "Expected a release.sh --signed image, not an Xcode transport or renamed artifact"
+# Older previews end in -signed-only.
+pattern="^$scheme-([0-9]+\.[0-9]+\.[0-9]+)-macOS-arm64(-signed-only|-signed-not-notarized)?\.dmg$"
+[[ "$name" =~ $pattern ]] || fail "Expected a release.sh --signed or --notarize image, not an Xcode transport or renamed artifact"
 image_version="${BASH_REMATCH[1]}"
+notarized=1
+if [[ -n "${BASH_REMATCH[2]:-}" ]]; then notarized=0; fi
 examples+=("Sample.$ext" "History.$ext" receiver.c)
 runtime+=(studiolink.h)
+public_files=()
+if [[ -n "$manifest" ]]; then
+    runtime=(); examples=()
+    while IFS= read -r entry || [[ -n "$entry" ]]; do
+        [[ "$entry" =~ ^[A-Za-z0-9_-][A-Za-z0-9_./-]*$ && "/$entry" != */.* && "$entry" != *//* ]] || fail "Invalid path in the file list: $entry"
+        public_files+=("$entry")
+        case "$entry" in
+            Runtime/*) runtime+=("${entry#Runtime/}") ;;
+            Examples/*) examples+=("${entry#Examples/}") ;;
+        esac
+    done < "$manifest"
+    [[ "${#runtime[@]}" -gt 0 && "${#examples[@]}" -gt 0 ]] || fail "The file list names no Runtime or Examples files"
+fi
 identifier="io.github.theisegoria.$(printf '%s' "$app_name" | tr -d ' ' | tr '[:upper:]' '[:lower:]')"
 team="${DEVELOPER_TEAM_ID:-}"
 [[ "$team" =~ ^[A-Z0-9]{10}$ ]] || fail "Supply the expected ten-character Developer ID team in DEVELOPER_TEAM_ID"
@@ -121,6 +148,33 @@ exact_files() {
     done
     count="$(find "$directory" -type f -print | wc -l | tr -d '[:space:]')"
     [[ "$count" == "$#" ]] || fail "Unexpected file count in $directory ($count instead of $#)"
+}
+
+# Compare everything outside the app with the reviewed list, in both directions.
+exact_payload() {
+    local special
+    special="$(find "$volume" -mindepth 1 \( -path "$app" -o -path "$volume/Applications" \) -prune -o \( ! -type d ! -type f -o -name '.*' \) -print -quit)"
+    [[ -z "$special" ]] || fail "Unexpected linked, hidden or special payload: $special"
+    printf '%s\n' "${public_files[@]}" "Command Line/$cli" "Read Me.txt" | LC_ALL=C sort > "$work/listed.txt"
+    (cd "$volume" && find . -path "./$app_name.app" -prune -o -type f -print) | sed 's|^\./||' | LC_ALL=C sort > "$work/shipped.txt"
+    diff "$work/listed.txt" "$work/shipped.txt" >&2 || fail "The image and its file list differ"
+    for special in "${public_files[@]}"; do [[ -s "$volume/$special" ]] || fail "Empty public payload: $special"; done
+    for special in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
+        cmp "$volume/$special" "$resources/$special" || fail "$special is missing from the app or differs from the image's copy"
+    done
+    printf 'Verified all %s listed files, and the three licenses inside the app\n' "${#public_files[@]}"
+}
+
+# Apple's ticket must be attached, so the check also works on a Mac without a network.
+verify_ticket() {
+    local item="$1" type="$2"
+    xcrun stapler validate "$item" || fail "$type has no valid notarization ticket"
+    if [[ "$type" == app ]]; then
+        spctl --assess --type execute --verbose=2 "$item" || fail "Gatekeeper refuses the app"
+    else
+        spctl --assess --type open --context context:primary-signature --verbose=2 "$item" || fail "Gatekeeper refuses the disk image"
+    fi
+    printf '%s ticket and Gatekeeper verified\n' "$type"
 }
 
 # Never read a repository to determine which version should have shipped.
@@ -794,6 +848,7 @@ verify_recovery() (
 )
 
 verify_signature "$dmg" "$identifier.dmg" dmg
+if [[ "$notarized" == 1 ]]; then verify_ticket "$dmg" dmg; fi
 hdiutil verify -quiet "$dmg"
 available="$(df -Pk /private/tmp | awk 'NR==2 {print $4}')"
 [[ $available -ge 41943040 ]] || fail "Under 40 GiB available in /private/tmp"
@@ -823,7 +878,7 @@ cleanup() {
     fi
     # Delete only files generated by this script, never anything under the volume.
     if [[ "$work" == /private/tmp/studio-recovery.???????? && -d "$work" ]]; then
-        rm -f "$scratch/history.jsonl" "$work/inspection.json" "$work/decoder/nlight_decoder.h" "$work/decoder/nlight_decode.metal" "$work/attach.plist"
+        rm -f "$scratch/history.jsonl" "$work/inspection.json" "$work/decoder/nlight_decoder.h" "$work/decoder/nlight_decode.metal" "$work/attach.plist" "$work/listed.txt" "$work/shipped.txt"
         if [[ -d "$work/decoder" ]]; then rmdir "$work/decoder" || result=1; fi
         if [[ -d "$work/history-check" && ! -L "$work/history-check" ]]; then
             rm -f "$work/history-check/Enrolled.$ext" "$work/history-check/Restored.$ext"
@@ -844,7 +899,10 @@ cleanup() {
         if [[ -d "$volume" ]]; then rmdir "$volume" || result=1; fi
         rmdir "$scratch" "$work" || result=1
     fi
-    if [[ "$result" -eq 0 ]]; then printf 'PASS %s (signed only, notarization not tested)\n' "$name"; fi
+    if [[ "$result" -eq 0 ]]; then
+        if [[ "$notarized" == 1 ]]; then printf 'PASS %s (signed and notarized)\n' "$name"
+        else printf 'PASS %s (signed only, not notarized)\n' "$name"; fi
+    fi
     exit "$result"
 }
 trap cleanup EXIT
@@ -873,6 +931,9 @@ for file in "$sample" "$volume/CONTRIBUTING.md" "$volume/Read Me.txt" "$volume/L
             "$app/Contents/Resources/Assets.car" "$app/Contents/Resources/default.metallib" "$plist"; do
     [[ -f "$file" && -s "$file" && ! -L "$file" ]] || fail "Missing or unsafe payload file: $file"
 done
+if [[ -n "$manifest" ]]; then
+    exact_payload
+else
 exact_files "$volume/Command Line" "$cli"
 exact_files "$volume/docs" "${docs[@]}"
 exact_files "$volume/Examples" "${examples[@]}"
@@ -888,6 +949,8 @@ case "$cli" in
         exact_files "$volume/Tests/Runtime" "${tests[@]}" ;;
     *) [[ ! -e "$volume/Tests" && ! -L "$volume/Tests" ]] || fail "Unexpected Tests directory" ;;
 esac
+fi
+diff -qr "$volume/Runtime" "$resources/Runtime" || fail "Embedded runtime differs"
 printf 'Verified %s runtime files and %s examples · public documentation present\n' "${#runtime[@]}" "${#examples[@]}"
 [[ "$(plutil -extract CFBundleName raw "$plist")" == "$app_name" ]] || fail "Application label mismatch"
 [[ "$(plutil -extract CFBundleIdentifier raw "$plist")" == "$identifier" ]] || fail "Bundle ID mismatch"
@@ -906,8 +969,12 @@ lipo -verify_arch arm64 "$tool"
 verify_signature "$app" "$identifier" app
 verify_signature "$tool" "$identifier.cli" cli
 verify_signature "$embedded" "$identifier.cli" embedded-cli
+if [[ "$notarized" == 1 ]]; then verify_ticket "$app" app; fi
 [[ "$(plutil -extract format raw "$sample")" == "$identifier" && "$(plutil -extract version raw "$sample")" == 1 ]] || fail "Unexpected sample type or version"
 cd "$scratch"
+if [[ -n "$manifest" ]]; then
+    [[ "$("$tool" --version)" == "$cli $version" ]] || fail "The command-line tool reports another version"
+fi
 external_help="$("$tool" --help)"
 [[ "$external_help" == "$("$embedded" --help)" && "$external_help" == *"bench report "* ]] ||
     fail "CLI help diverged or lacks the benchmark command"
