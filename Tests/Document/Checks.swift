@@ -21,6 +21,28 @@ private func check(_ value: Bool,_ message: String) throws {
         return try snapshot.encoded()
     }
 
+    /// An example opens as a new, clean document with nothing to undo, and behaves like any other one.
+    static func checkExample() async throws {
+        var project = Project()
+        project.name = "Example"
+        let plain = try project.encoded()
+        let document = StudioDocument(example:try StudioDocumentSnapshot(data:plain))
+        let (owner,undo) = host(document)
+        try check(document.project == project && !owner.isDocumentEdited && !undo.canUndo,"An example did not open clean")
+        try check(try await save(document) == plain,"Opening an example changed its bytes")
+        project.name = "Edited"
+        document.change(project,undo:undo,name:"Rename")
+        try check(document.offerHistory && undo.undoCount == 1,"An example's first edit did not offer to keep history")
+        document.enableHistory()
+        let kept = StudioDocument(example:try StudioDocumentSnapshot(data:try await save(document)))
+        let (_,restored) = host(kept)
+        try check(kept.history?.enrolled == true && restored.undoCount == 1,"An example lost its saved history")
+        project.name = "Edited again"
+        kept.change(project,undo:restored,name:"Rename again")
+        try check(!kept.offerHistory,"An example that keeps history offered it again")
+        print("Example · opens clean, unchanged bytes, saved history kept")
+    }
+
     static func checkHistory(_ base: URL) async throws {
         let original = try Project().encoded()
         let document = StudioDocument()
@@ -223,6 +245,7 @@ private func check(_ value: Bool,_ message: String) throws {
 
     static func main() async {
         do {
+            try await checkExample()
             try await checkHistory(URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true))
             try await checkNativeScope()
         }
