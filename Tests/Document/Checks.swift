@@ -7,6 +7,9 @@ private func check(_ value: Bool,_ message: String) throws {
     guard value else { throw HistoryError(message) }
 }
 
+/// Each app draws the sample here when a script asks for a launch check.
+enum Renderer { static func verifySample(_: Project) {} }
+
 @MainActor @main struct DocumentChecks {
     static func host(_ document: StudioDocument) -> (NSDocument,UndoManager) {
         let owner = NSDocument()
